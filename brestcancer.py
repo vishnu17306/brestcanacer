@@ -87,3 +87,78 @@ print(f"Accuracy:  {accuracy_score(y_test, log_tuned_preds):.4f}")
 print(f"Precision: {precision_score(y_test, log_tuned_preds):.4f}")
 print(f"Recall:    {recall_score(y_test, log_tuned_preds):.4f}")
 print(f"F1 Score:  {f1_score(y_test, log_tuned_preds):.4f}")
+
+
+
+import time
+from sklearn.decomposition import PCA
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+
+print("\n\n=== Original Data (Baseline Logistic Regression) ===")
+
+start = time.time()
+orig_model = LogisticRegression(max_iter=5000)
+orig_model.fit(X_train_scaled, y_train)
+orig_train_time = time.time() - start
+
+orig_preds = orig_model.predict(X_test_scaled)
+
+print("Feature dimensions:", X_train_scaled.shape[1])
+print(f"Training time: {orig_train_time:.4f} seconds")
+print("Confusion Matrix:\n", confusion_matrix(y_test, orig_preds))
+print(f"Accuracy:  {accuracy_score(y_test, orig_preds):.4f}")
+print(f"Precision: {precision_score(y_test, orig_preds):.4f}")
+print(f"Recall:    {recall_score(y_test, orig_preds):.4f}")
+print(f"F1 Score:  {f1_score(y_test, orig_preds):.4f}")
+
+print("\n\n=== PCA ===")
+
+pca_full = PCA()
+pca_full.fit(X_train_scaled)
+
+cumulative_variance = pca_full.explained_variance_ratio_.cumsum()
+n_components_95 = (cumulative_variance < 0.95).sum() + 1
+
+print(f"Minimum components to retain 95% variance: {n_components_95}")
+
+pca = PCA(n_components=n_components_95)
+X_train_pca = pca.fit_transform(X_train_scaled)
+X_test_pca = pca.transform(X_test_scaled)
+
+start = time.time()
+pca_model = LogisticRegression(max_iter=5000)
+pca_model.fit(X_train_pca, y_train)
+pca_train_time = time.time() - start
+
+pca_preds = pca_model.predict(X_test_pca)
+
+print("Feature dimensions:", X_train_pca.shape[1])
+print(f"Training time: {pca_train_time:.4f} seconds")
+print("Confusion Matrix:\n", confusion_matrix(y_test, pca_preds))
+print(f"Accuracy:  {accuracy_score(y_test, pca_preds):.4f}")
+print(f"Precision: {precision_score(y_test, pca_preds):.4f}")
+print(f"Recall:    {recall_score(y_test, pca_preds):.4f}")
+print(f"F1 Score:  {f1_score(y_test, pca_preds):.4f}")
+
+
+print("\n\n=== LDA ===")
+
+
+lda = LinearDiscriminantAnalysis(n_components=1)
+X_train_lda = lda.fit_transform(X_train_scaled, y_train)
+X_test_lda = lda.transform(X_test_scaled)
+
+start = time.time()
+lda_model = LogisticRegression(max_iter=5000)
+lda_model.fit(X_train_lda, y_train)
+lda_train_time = time.time() - start
+
+lda_preds = lda_model.predict(X_test_lda)
+
+print("Feature dimensions:", X_train_lda.shape[1])
+print(f"Training time: {lda_train_time:.4f} seconds")
+print("Confusion Matrix:\n", confusion_matrix(y_test, lda_preds))
+print(f"Accuracy:  {accuracy_score(y_test, lda_preds):.4f}")
+print(f"Precision: {precision_score(y_test, lda_preds):.4f}")
+print(f"Recall:    {recall_score(y_test, lda_preds):.4f}")
+print(f"F1 Score:  {f1_score(y_test, lda_preds):.4f}")
